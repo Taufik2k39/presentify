@@ -1,0 +1,24 @@
+# Normalize text files and keep line endings consistent across platforms.
+* text=auto eol=lf
+*.css diff=css
+*.html diff=html
+*.js diff=javascript
+*.json diff=json
+*.jsx diff=javascript
+*.md diff=markdown
+*.mjs diff=javascript
+*.py linguist-language=Python
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TSX
+*.js linguist-language=JavaScript
+*.jsx linguist-language=JavaScript
+*.mjs linguist-language=JavaScript
+*.css linguist-language=CSS
+*.json linguist-language=JSON
+src/prisma/contract.json linguist-generated
+src/prisma/contract.d.ts linguist-generated
+src/prisma/ops.json linguist-generated
+src/prisma/migration.json linguist-generated
+migrations/snapshots/**/contract.json linguist-generated
+migrations/snapshots/**/contract.d.ts linguist-generated
+*.pt filter=lfs diff=lfs merge=lfs -text

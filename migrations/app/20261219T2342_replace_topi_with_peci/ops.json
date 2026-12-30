@@ -1,0 +1,78 @@
+[
+  {
+    "id": "renameColumn.discipline_records.has_topi",
+    "label": "Rename column \"discipline_records\".\"has_topi\" to \"has_peci\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "has_peci",
+        "table": "discipline_records"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"has_topi\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "discipline_records",
+          "has_topi"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"has_topi\" on \"discipline_records\""
+        }
+      },
+      {
+        "description": "ensure column \"has_peci\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "discipline_records",
+          "has_peci"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"has_peci\" on \"discipline_records\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"has_topi\" to \"has_peci\"",
+        "sql": "ALTER TABLE \"public\".\"discipline_records\" RENAME COLUMN \"has_topi\" TO \"has_peci\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"has_peci\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "discipline_records",
+          "has_peci"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"has_peci\" on \"discipline_records\""
+        }
+      },
+      {
+        "description": "verify column \"has_topi\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "discipline_records",
+          "has_topi"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"has_topi\" on \"discipline_records\""
+        }
+      }
+    ]
+  }
+]

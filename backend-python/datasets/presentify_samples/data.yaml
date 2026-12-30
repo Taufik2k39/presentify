@@ -1,0 +1,9 @@
+path: C:/laragon/www/presentify/backend-python/datasets/presentify_samples
+train: images/train
+val: images/val
+names:
+  0: topi
+  1: dasi
+  2: badge_logo
+  3: peci
+  4: hijab

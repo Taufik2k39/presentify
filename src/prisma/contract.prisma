@@ -1,0 +1,104 @@
+// use prisma-8
+enum UserRole {
+  GURU
+}
+
+enum AttendanceStatus {
+  HADIR
+  TERLAMBAT
+  IZIN
+  SAKIT
+  TANPA_KETERANGAN
+}
+
+enum ComplianceStatus {
+  LENGKAP
+  TIDAK_LENGKAP
+}
+
+// 1. Tabel Pengguna (Guru / Admin Verifikator)
+model User {
+  id        String   @id @onCreate(uuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      UserRole @default(GURU)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  // Relasi: Satu guru/admin dapat memverifikasi banyak presensi & catatan kedisiplinan
+  verifiedAttendances AttendanceRecord[]
+  disciplineRecords   DisciplineRecord[]
+
+  @@map("users")
+}
+
+// 2. Tabel Rekaman Presensi Siswa
+model AttendanceRecord {
+  id           String           @id @onCreate(uuid())
+  studentName  String           @map("student_name")
+  className    String?          @map("class_name")
+  status       AttendanceStatus @default(HADIR)
+  lateMinutes  Int              @default(0) @map("late_minutes")
+  recordedAt   DateTime         @default(now()) @map("recorded_at")
+
+  // Relasi ke verifikator (users)
+  verifiedById String           @map("verified_by_id")
+  verifiedBy   User             @relation(fields: [verifiedById], references: [id], onDelete: Restrict)
+
+  // Relasi 1-ke-1 ke log deteksi AI & catatan kedisiplinan
+  detectionLog     DetectionLog?
+  disciplineRecord DisciplineRecord?
+
+  @@index([recordedAt])
+  @@map("attendance_records")
+}
+
+// 3. Tabel Log Deteksi AI & Evaluasi Performa Model YOLO (UC-UI-05 & UC-UI-06)
+model DetectionLog {
+  id               String   @id @onCreate(uuid())
+  modelName        String   @map("model_name") // cth: yolov26n, light-yolo26
+  accuracy         Float    // Akurasi (%)
+  precision        Float    // Presisi (%)
+  recall           Float    // Recall (%)
+  f1Score          Float    @map("f1_score") // F1-Score (%)
+  map05            Float    @map("map_05") // mAP@0.5 (%)
+  fps              Float    // Frame Per Second
+  parametersM      Float    @map("parameters_m") // Parameter (juta)
+  inferenceTimeMs  Float    @map("inference_time_ms") // Inferensi (ms/gambar)
+  memoryUsageMb    String   @map("memory_usage_mb") // Pemakaian Memori (cth: "245 MB")
+  boundingBoxes    Json?    @map("bounding_boxes") // Koordinat [X, Y, W, H], class, confidence
+  evidencePhotoUrl String?  @map("evidence_photo_url") // Path/URL foto bukti untuk ReportsPage
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  // Relasi 1-ke-1 ke attendance_records
+  attendanceId     String           @unique @map("attendance_id")
+  attendance       AttendanceRecord @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  @@map("detection_logs")
+}
+
+// 4. Tabel Catatan Kedisiplinan & Kelengkapan Atribut Seragam
+model DisciplineRecord {
+  id                String           @id @onCreate(uuid())
+  complianceStatus  ComplianceStatus @map("compliance_status")
+  missingAttributes String           @default("[]") @map("missing_attributes") // JSON string, cth: ["peci", "hijab", "topi"]
+  hasHijab          Boolean          @default(true) @map("has_hijab")
+  hasPeci           Boolean          @default(true) @map("has_peci")
+  hasTopi           Boolean          @default(true) @map("has_topi")
+  hasDasi           Boolean          @default(true) @map("has_dasi")
+  hasBadgeLogo      Boolean          @default(true) @map("has_badge_logo")
+  isManuallyChecked Boolean          @default(false) @map("is_manually_checked")
+  notes             String?
+  createdAt         DateTime         @default(now()) @map("created_at")
+
+  // Relasi 1-ke-1 ke attendance_records
+  attendanceId      String           @unique @map("attendance_id")
+  attendance        AttendanceRecord @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  // Relasi ke pemeriksa (users)
+  inspectorId       String           @map("inspector_id")
+  inspector         User             @relation(fields: [inspectorId], references: [id], onDelete: Restrict)
+
+  @@map("discipline_records")
+}

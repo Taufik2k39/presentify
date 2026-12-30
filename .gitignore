@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+node_modules/
+dist/
+.env
+
+# Python AI backend
+!/backend-python/.env.example
+/backend-python/.venv/
+/backend-python/**/__pycache__/
+/backend-python/**/*.py[cod]
+/backend-python/evidence/*
+!/backend-python/evidence/.gitkeep
+/backend-python/datasets/presentify_samples/images/
+/backend-python/models/**/*.pt
+/backend-python/models/**/*.onnx
+/backend-python/models/**/*_openvino_model/

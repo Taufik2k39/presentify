@@ -16,6 +16,19 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## PostgreSQL and CRUD
+
+Configure `DATABASE_URL` and `AUTH_SECRET` in `.env`, then ensure migrations are current:
+
+```bash
+npx prisma migration status
+```
+
+The Next.js route handlers connect through the Prisma client in `src/prisma/db.ts`.
+Test the database connection at `GET /api/v1/health`. Auth uses the
+`/api/v1/auth/*` routes, while attendance CRUD uses `/api/v1/attendance` and
+`/api/v1/attendance/:id`.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
