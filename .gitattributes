@@ -15,10 +15,10 @@
 *.mjs linguist-language=JavaScript
 *.css linguist-language=CSS
 *.json linguist-language=JSON
-src/prisma/contract.json linguist-generated
-src/prisma/contract.d.ts linguist-generated
-src/prisma/ops.json linguist-generated
-src/prisma/migration.json linguist-generated
-migrations/snapshots/**/contract.json linguist-generated
-migrations/snapshots/**/contract.d.ts linguist-generated
+src/prisma/contract.json linguist-generated=true
+src/prisma/contract.d.ts linguist-generated=true
+src/prisma/ops.json linguist-generated=true
+src/prisma/migration.json linguist-generated=true
+migrations/snapshots/**/contract.json linguist-generated=true
+migrations/snapshots/**/contract.d.ts linguist-generated=true
 *.pt filter=lfs diff=lfs merge=lfs -text
