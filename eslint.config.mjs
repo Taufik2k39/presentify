@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "backend-python/.venv/**",
+    "migrations/snapshots/**",
+    "src/prisma/contract.d.ts",
   ]),
 ]);
 
